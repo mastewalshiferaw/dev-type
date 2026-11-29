@@ -34,6 +34,7 @@ interface Props {
   onNext: () => void;
   onOpenSettings: () => void;
   onOpenProfile: () => void;
+  onOpenCustomModal?: () => void;
 }
 
 export default function CommandPalette({
@@ -43,6 +44,7 @@ export default function CommandPalette({
   onNext,
   onOpenSettings,
   onOpenProfile,
+  onOpenCustomModal,
 }: Props) {
   const router = useRouter();
   const settings = useSettings();
@@ -83,6 +85,15 @@ export default function CommandPalette({
         >
           View account & streaks
         </Item>
+        {onOpenCustomModal && (
+          <Item
+            icon={Code2}
+            onSelect={run(onOpenCustomModal)}
+            keywords={['custom', 'snippet', 'github', 'import', 'code', 'paste', 'builder', 'library', 'templates']}
+          >
+            Custom snippet builder & GitHub importer
+          </Item>
+        )}
       </CommandGroup>
 
       <ThemeCommands run={run} />

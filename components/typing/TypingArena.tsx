@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'motion/react';
-import { ClipboardPaste, MousePointerClick, RefreshCw, Square } from 'lucide-react';
+import { ClipboardPaste, Code2, MousePointerClick, RefreshCw, Square } from 'lucide-react';
 import { useEffect, useState, type RefObject } from 'react';
 import CodeView from '@/components/typing/CodeView';
 import Timer from '@/components/typing/Timer';
@@ -165,17 +165,18 @@ export default function TypingArena({
       >
         {isEmptyCustom ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center">
-            <ClipboardPaste size={24} aria-hidden className="text-accent" />
-            <p className="text-sm text-ink">No custom text yet</p>
-            <p className="max-w-xs text-xs text-muted">
-              Paste your own code in settings and practice exactly what you write every day.
+            <ClipboardPaste size={28} aria-hidden className="text-accent" />
+            <p className="text-sm font-semibold text-ink">No custom code loaded yet</p>
+            <p className="max-w-md text-xs text-muted">
+              Paste your own code, load developer algorithm templates, or import any file directly from GitHub.
             </p>
             <button
               type="button"
               onClick={onEditCustomText}
-              className="mt-1 h-9 rounded-md bg-accent-fill px-4 text-xs font-bold text-accent-ink transition-ui hover:bg-accent-fill-hover"
+              className="mt-2 flex h-9 items-center gap-2 rounded-lg bg-accent-fill px-4 text-xs font-bold text-accent-ink transition-ui hover:bg-accent-fill-hover"
             >
-              Paste code
+              <Code2 size={14} />
+              Open Snippet Builder & GitHub Importer
             </button>
           </div>
         ) : run ? (

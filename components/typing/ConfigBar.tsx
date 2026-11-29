@@ -25,13 +25,14 @@ const LENGTH_OPTIONS = LENGTHS.map((value) => ({ value, label: LENGTH_LABELS[val
 interface Props {
   settings: Settings;
   onOpenSettings: (section?: 'custom') => void;
+  onOpenCustomModal?: () => void;
 }
 
 function Divider() {
   return <span aria-hidden className="h-5 w-px shrink-0 bg-line-strong" />;
 }
 
-export default function ConfigBar({ settings, onOpenSettings }: Props) {
+export default function ConfigBar({ settings, onOpenSettings, onOpenCustomModal }: Props) {
   const { mode } = settings;
 
   return (
@@ -101,11 +102,12 @@ export default function ConfigBar({ settings, onOpenSettings }: Props) {
                   <Divider />
                   <button
                     type="button"
-                    onClick={() => onOpenSettings('custom')}
-                    className="flex h-9 items-center gap-1.5 rounded-md px-2 text-xs text-muted transition-ui hover:bg-raised hover:text-ink"
+                    onClick={() => (onOpenCustomModal ? onOpenCustomModal() : onOpenSettings('custom'))}
+                    className="flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-muted transition-ui hover:bg-raised hover:text-accent"
+                    title="Open Custom Snippet Builder & GitHub Importer"
                   >
-                    <Pencil size={13} aria-hidden className="text-accent" />
-                    Edit text
+                    <Code2 size={13} aria-hidden className="text-accent" />
+                    Snippet Builder
                   </button>
                 </div>
               )}

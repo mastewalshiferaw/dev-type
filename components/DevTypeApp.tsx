@@ -10,6 +10,7 @@ import ResultsPanel, { type RunResult } from '@/components/results/ResultsPanel'
 import SettingsDrawer, { type SettingsSection } from '@/components/settings/SettingsDrawer';
 import ConfigBar from '@/components/typing/ConfigBar';
 import TypingArena from '@/components/typing/TypingArena';
+import CustomSnippetModal from '@/components/custom/CustomSnippetModal';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useTypingRun, type RunInfo } from '@/hooks/useTypingRun';
 import { computeStats, type EngineState } from '@/lib/engine';
@@ -31,6 +32,7 @@ export default function DevTypeApp() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSection>();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [customModalOpen, setCustomModalOpen] = useState(false);
 
   const handleFinish = useCallback(
     (state: EngineState, run: RunInfo) => {
@@ -141,7 +143,11 @@ export default function DevTypeApp() {
           <main id="typing" className="flex flex-1 flex-col items-center pt-[clamp(0rem,4vh,3rem)]">
             <h1 className="sr-only">DEV_TYPE: typing speed test for developers</h1>
             <div className="flex w-full max-w-5xl flex-col gap-5">
-              <ConfigBar settings={settings} onOpenSettings={openSettings} />
+              <ConfigBar
+                settings={settings}
+                onOpenSettings={openSettings}
+                onOpenCustomModal={() => setCustomModalOpen(true)}
+              />
               <AnimatePresence mode="wait" initial={false}>
                 {visibleResult ? (
                   <motion.div
@@ -170,7 +176,7 @@ export default function DevTypeApp() {
                       dispatch={dispatch}
                       onRestart={goNext}
                       onFinish={finish}
-                      onEditCustomText={() => openSettings('custom')}
+                      onEditCustomText={() => setCustomModalOpen(true)}
                       inputRef={inputRef}
                     />
                   </motion.div>
@@ -199,6 +205,7 @@ export default function DevTypeApp() {
           if (!open) focusInput();
         }}
         section={settingsSection}
+        onOpenCustomModal={() => setCustomModalOpen(true)}
       />
       <CommandPalette
         open={paletteOpen}
@@ -207,6 +214,17 @@ export default function DevTypeApp() {
         onNext={goNext}
         onOpenSettings={() => openSettings()}
         onOpenProfile={() => setProfileOpen(true)}
+        onOpenCustomModal={() => setCustomModalOpen(true)}
+      />
+      <CustomSnippetModal
+        open={customModalOpen}
+        onOpenChange={(open) => {
+          setCustomModalOpen(open);
+          if (!open) focusInput();
+        }}
+        onSelectSnippet={() => {
+          goRetry();
+        }}
       />
     </MotionConfig>
   );

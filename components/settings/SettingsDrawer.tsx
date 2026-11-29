@@ -1,7 +1,7 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { RotateCcw, X } from 'lucide-react';
+import { Code2, RotateCcw, X } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import Select from '@/components/ui/Select';
@@ -31,6 +31,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   section?: SettingsSection;
+  onOpenCustomModal?: () => void;
 }
 
 const capitalize = (value: string) => value[0].toUpperCase() + value.slice(1);
@@ -53,7 +54,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export default function SettingsDrawer({ open, onOpenChange, section }: Props) {
+export default function SettingsDrawer({ open, onOpenChange, section, onOpenCustomModal }: Props) {
   const settings = useSettings();
   const theme = useThemePreference();
   const customRef = useRef<HTMLTextAreaElement>(null);
@@ -215,9 +216,24 @@ export default function SettingsDrawer({ open, onOpenChange, section }: Props) {
             </Group>
 
             <Group title="Custom text">
-              <label htmlFor="custom-text" className="text-sm text-ink">
-                Paste your own code
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="custom-text" className="text-sm font-semibold text-ink">
+                  Paste your own code
+                </label>
+                {onOpenCustomModal && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenChange(false);
+                      onOpenCustomModal();
+                    }}
+                    className="flex items-center gap-1.5 rounded-md border border-line bg-raised px-2.5 py-1 text-xs font-semibold text-accent transition-colors hover:border-accent"
+                  >
+                    <Code2 size={13} />
+                    GitHub Importer & Library
+                  </button>
+                )}
+              </div>
               <textarea
                 id="custom-text"
                 ref={customRef}
