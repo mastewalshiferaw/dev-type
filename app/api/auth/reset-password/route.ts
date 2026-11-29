@@ -2,8 +2,45 @@ import { NextResponse } from 'next/server';
 import { getSupabase } from '@/lib/supabase';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { logger } from '@/lib/logger';
+import { SITE } from '@/lib/site';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getSafeRedirectUrl(request: Request): string {
+  const fallback = `${SITE.url}/play?recovery=true`;
+  const rawOrigin = request.headers.get('origin');
+  const rawReferer = request.headers.get('referer');
+  const candidate = rawOrigin || rawReferer;
+
+  if (!candidate) return fallback;
+
+  try {
+    const candidateUrl = new URL(candidate);
+    const siteUrl = new URL(SITE.url);
+
+    // Allow exact same host as canonical site
+    if (candidateUrl.host === siteUrl.host) {
+      return `${candidateUrl.origin}/play?recovery=true`;
+    }
+
+    // Allow localhost or loopback in non-production environments
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      (candidateUrl.hostname === 'localhost' || candidateUrl.hostname === '127.0.0.1')
+    ) {
+      return `${candidateUrl.origin}/play?recovery=true`;
+    }
+
+    // Allow verified Vercel preview/production domains
+    if (candidateUrl.protocol === 'https:' && candidateUrl.hostname.endsWith('.vercel.app')) {
+      return `${candidateUrl.origin}/play?recovery=true`;
+    }
+  } catch {
+    // Malformed candidate URL, fall back to canonical
+  }
+
+  return fallback;
+}
 
 export async function POST(request: Request) {
   try {
@@ -32,12 +69,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const origin =
-      request.headers.get('origin') ||
-      request.headers.get('referer')?.replace(/\/.*$/, '') ||
-      '';
-
-    const redirectTo = origin ? `${origin}/play?recovery=true` : undefined;
+    const redirectTo = getSafeRedirectUrl(request);
 
     const supabase = getSupabase();
     if (!supabase) {

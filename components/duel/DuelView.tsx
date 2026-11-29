@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CommandPalette from '@/components/command/CommandPalette';
@@ -14,7 +14,6 @@ import DuelArena from './DuelArena';
 import DuelResults from './DuelResults';
 
 export default function DuelView() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const rawRoom = searchParams.get('room');
 
@@ -82,7 +81,7 @@ export default function DuelView() {
     avatarUrl: localUser.avatarUrl,
     isHost: true,
     committed: false,
-    joinedAt: Date.now(),
+    joinedAt: 0,
     progress: 0,
     cursor: 0,
     wpm: 0,

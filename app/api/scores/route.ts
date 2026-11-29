@@ -171,7 +171,7 @@ export async function POST(request: Request) {
     // 6. Check existing score for this user (upsert / update personal best)
     const { data: existingRows } = await supabaseAdmin
       .from('scores')
-      .select('id, user_id, player_name, wpm, accuracy, language, mode, created_at, avatar_url, telegram')
+      .select('id, user_id, player_name, wpm, accuracy, language, mode, created_at, avatar_url, telegram, run_id')
       .eq('user_id', userId)
       .limit(1);
 
@@ -191,6 +191,13 @@ export async function POST(request: Request) {
 
     if (existingRows && existingRows.length > 0) {
       const existing = existingRows[0];
+      if (runId && existing.run_id === runId) {
+        return NextResponse.json(
+          { error: 'Replay rejected: This run has already been recorded.' },
+          { status: 409 }
+        );
+      }
+
       const isBetter =
         cleanWpm > existing.wpm || (cleanWpm === existing.wpm && cleanAccuracy >= existing.accuracy);
 
@@ -204,6 +211,7 @@ export async function POST(request: Request) {
             created_at: serverCreatedAt,
             avatar_url: avatarUrl || null,
             telegram: telegram || null,
+            run_id: runId || null,
           }
         : {
             player_name: cleanName,
@@ -235,6 +243,7 @@ export async function POST(request: Request) {
         created_at: serverCreatedAt,
         avatar_url: avatarUrl || null,
         telegram: telegram || null,
+        run_id: runId || null,
       };
 
       const { data: inserted, error: insertError } = await supabaseAdmin
