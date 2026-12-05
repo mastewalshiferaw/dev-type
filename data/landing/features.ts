@@ -15,9 +15,9 @@ export const FEATURES: readonly Feature[] = [
   },
   {
     id: 'modes',
-    title: 'Four ways to type',
+    title: 'Four ways to type — plus 1v1 duels',
     description:
-      'Race the clock for 15 to 120 seconds, finish 10 to 50 lines, type without limits in Zen, or paste your own code.',
+      'Race the clock for 15 to 120 seconds, finish 10 to 50 lines, type without limits in Zen, import custom snippets from GitHub, or race a friend 1v1.',
   },
   {
     id: 'stats',

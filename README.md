@@ -1,6 +1,6 @@
 # DEV_TYPE
 
-A typing-speed test for developers. Type real code in 15 languages, see WPM, accuracy and consistency
+A typing-speed test for developers. Type real code in 16 languages, see WPM, accuracy and consistency
 over time, track personal bests, and climb a live leaderboard. Next.js (App Router), TypeScript and
 Tailwind CSS v4.
 
@@ -10,6 +10,7 @@ Tailwind CSS v4.
 | ---------- | --------------------------------------------------------------------- |
 | `/`        | Landing page (route group `app/(marketing)`), with a live typing demo |
 | `/play`    | The typing test itself (`components/DevTypeApp.tsx`)                  |
+| `/duel`    | Real-time 1v1 Commit Duel multiplayer code race (`components/duel/`)  |
 | `/account` | User account dashboard: streaks, GitHub commit blocks, focus chart    |
 | `/privacy` | Privacy notice (placeholder wording, see below)                       |
 | `/terms`   | Terms (placeholder wording, see below)                                |
@@ -99,10 +100,10 @@ create policy "Users manage their own logs" on user_logs
 
 **Typing**
 
-- 15 languages: JavaScript, TypeScript, Python, Rust, C++, Go, Java, C#, PHP, Ruby, Swift, Kotlin,
-  SQL, HTML/CSS and Bash, or all of them mixed.
-- Modes: Time (15/30/60/120 s), Lines (10/25/50), Zen (no limit, finish with Shift+Enter) and Custom
-  (paste your own code).
+- 16 languages: JavaScript, TypeScript, Python, Rust, C++, Go, Java, C#, PHP, Ruby, Swift, Kotlin,
+  SQL, HTML/CSS, Bash and Prompt (Vibecoder), or all of them mixed.
+- Modes: Time (15/30/60/120 s), Lines (10/25/50), Zen (no limit, finish with Shift+Enter), Custom
+  (paste your own code, choose from templates, or import from a GitHub file URL), and 1v1 Commit Duel (`/duel`).
 - Snippet length: Short, Medium, Long or Random.
 - Content toggles: punctuation and symbols, keep or strip indentation, auto-indent on Enter, skip comments.
   Comment stripping understands each language's syntax and leaves comment markers inside strings alone.
@@ -223,7 +224,7 @@ Every section reuses the app's tokens and components. The hero demo runs the rea
   only downloaded by the landing and legal pages). The page has no raster images, so `next/image` has
   nothing to optimize; every visual is CSS or SVG.
 - **SEO:** a title, description and canonical URL for each page (`pageMetadata` in `lib/site.ts`), Open
-  Graph and Twitter cards using the generated `/opengraph-image`, a sitemap with all four routes, and
+  Graph and Twitter cards using the generated `/opengraph-image`, a sitemap with all five routes, and
   `WebApplication` + `FAQPage` JSON-LD on the home page.
 
 ### Placeholder content (replace before launch)
@@ -235,7 +236,7 @@ Every section reuses the app's tokens and components. The hero demo runs the rea
 | Results showcase run       | `data/landing/showcase.ts`             |
 | Privacy and terms wording  | `app/(marketing)/privacy`, `.../terms` |
 
-The leaderboard and results samples are labelled "Sample" on the page. The hero's trust stats (15
+The leaderboard and results samples are labelled "Sample" on the page. The hero's trust stats (16
 languages, 15s to 120s tests, free with no signup) are real, and the language count comes from the app's
 own language list.
 

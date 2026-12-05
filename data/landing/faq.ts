@@ -18,7 +18,7 @@ export const FAQ: readonly FaqItem[] = [
   {
     question: 'Which languages are supported?',
     answer:
-      'JavaScript, TypeScript, Python, Rust, Go, C++, Java, C#, PHP, Ruby, Swift, Kotlin, SQL, HTML/CSS and Bash, or all of them mixed together.',
+      'JavaScript, TypeScript, Python, Rust, Go, C++, Java, C#, PHP, Ruby, Swift, Kotlin, SQL, HTML/CSS, Bash and Prompt (Vibecoder), or all of them mixed together.',
   },
   {
     question: 'How is WPM calculated?',
@@ -28,7 +28,12 @@ export const FAQ: readonly FaqItem[] = [
   {
     question: 'Can I use my own code?',
     answer:
-      'Yes. Custom mode takes up to 5,000 characters of anything you paste, so you can practice the exact code you write every day.',
+      'Yes. Custom mode lets you paste up to 5,000 characters, save reusable snippets, pick from starter templates, or import code directly from a GitHub file URL.',
+  },
+  {
+    question: 'Can I race against friends?',
+    answer:
+      'Yes. Open 1v1 Commit Duel to create or join a room and race head-to-head in real time on the exact same code snippet.',
   },
   {
     question: 'Does it work on mobile?',

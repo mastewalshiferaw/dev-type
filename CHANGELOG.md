@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] - 2026-12-05
+
+### Added
+
+- **Real-Time 1v1 Commit Duel (`/duel`)**:
+  - Implemented head-to-head multiplayer code racing (`app/duel/page.tsx`, `components/duel/`, `lib/duel/duel-channel.ts`) with lobby matchmaking, live progress sync, and post-match duel results.
+  - Added quick navigation links in the header, config bar, and command palette.
+- **Custom Snippet Builder, Template Library & GitHub Importer**:
+  - Added `CustomSnippetModal` with a personal snippet library persisted in local storage (`lib/custom-snippets.ts`), curated starter templates, and automatic language detection from filenames.
+  - Added `/api/snippets/github` endpoint to import code directly from GitHub file URLs.
+- **Self-Service Password Reset**:
+  - Added `GlobalAuthModal`, `/api/auth/reset-password`, and PKCE recovery flow support.
+
+### Changed & Security
+
+- **Next.js Security Upgrade**: Upgraded Next.js to `16.4.6` to resolve security advisories.
+- **Score Submission & Replay Defense**: Routed score submissions through `/api/scores` with `run_id` replay protection, rate limiting (`lib/rate-limit.ts`), and `20261112000000_security_audit_remediation.sql`.
+- **Auth & Profile Hardening**: Prevented reset token host poisoning in `/api/auth/reset-password`, required profile avatars, and removed legacy Telegram verification/avatar routes.
+- **Snippet Refresh**: Updated Python snippets (`data/snippets/python.ts`) with diverse modern patterns.
+
+---
+
 ## [Unreleased] - 2026-11-08
 
 ### Security & Anti-Tampering
