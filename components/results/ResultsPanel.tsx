@@ -3,7 +3,7 @@
 import confetti from 'canvas-confetti';
 import { motion } from 'motion/react';
 import dynamic from 'next/dynamic';
-import { ArrowRight, Check, Crown, Flame, Loader2, RotateCcw, Upload } from 'lucide-react';
+import { ArrowRight, Check, Crown, Flame, Loader2, RotateCcw, Target, Upload } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Skeleton from '@/components/ui/Skeleton';
 import ShareCardButton from '@/components/results/ShareCardButton';
@@ -16,6 +16,7 @@ import { languageLabel } from '@/lib/languages';
 import { useAuth, checkUsernameAvailable, openAuthModal } from '@/lib/auth';
 import { USERNAME_HINT, USERNAME_PATTERN, useProfile } from '@/lib/profile';
 import { modeKeyLabel } from '@/lib/settings';
+import { formatKeyLabel, topWeakKeys } from '@/lib/weak-keys';
 
 // Recharts is heavy and only needed after a run
 const WpmChart = dynamic(() => import('@/components/results/WpmChart'), {
@@ -28,6 +29,7 @@ export interface RunResult {
   samples: Sample[];
   correctChars: number;
   incorrectChars: number;
+  charErrors: Record<string, number>;
   /** Too-short runs are shown but not saved or ranked */
   saved: boolean;
   ranked: boolean;
@@ -39,6 +41,7 @@ interface Props {
   result: RunResult;
   onNext: () => void;
   onRetry: () => void;
+  onDrillWeakKeys?: (chars: string[]) => void;
 }
 
 const reveal = {
@@ -264,8 +267,9 @@ function SubmitScore({ record }: { record: RunRecord }) {
   );
 }
 
-export default function ResultsPanel({ result, onNext, onRetry }: Props) {
+export default function ResultsPanel({ result, onNext, onRetry, onDrillWeakKeys }: Props) {
   const { record, samples, isPersonalBest, previousBest, saved, ranked } = result;
+  const weakKeys = topWeakKeys(result.charErrors);
   const panelRef = useRef<HTMLElement>(null);
   const { username } = useProfile();
   const logs = usePracticeLogs();
@@ -358,6 +362,46 @@ export default function ResultsPanel({ result, onNext, onRetry }: Props) {
       <motion.div variants={reveal}>
         <WpmChart samples={samples} />
       </motion.div>
+
+      {weakKeys.length > 0 && (
+        <motion.div
+          variants={reveal}
+          className="flex flex-col gap-3 rounded-lg border border-line bg-canvas/60 px-4 py-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Target size={14} aria-hidden className="text-accent" />
+              <h3 className="label text-muted">Weak keys this run</h3>
+            </div>
+            {onDrillWeakKeys && (
+              <button
+                type="button"
+                onClick={() => onDrillWeakKeys(weakKeys.map((entry) => entry.char))}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-accent/40 bg-accent-fill/10 px-3 text-xs font-semibold text-accent transition-ui hover:bg-accent-fill/20 active:scale-[0.99]"
+              >
+                <Target size={13} aria-hidden />
+                Drill weak keys
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {weakKeys.map(({ char, count }) => {
+              const { label, name } = formatKeyLabel(char);
+              return (
+                <span
+                  key={char}
+                  title={`${name}: ${count} ${count === 1 ? 'miss' : 'misses'}`}
+                  aria-label={`${name}: ${count} ${count === 1 ? 'miss' : 'misses'}`}
+                  className="inline-flex items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs"
+                >
+                  <kbd className="font-mono font-bold text-ink">{label}</kbd>
+                  <span className="text-2xs font-semibold text-danger tabular-nums">×{count}</span>
+                </span>
+              );
+            })}
+          </div>
+        </motion.div>
+      )}
 
       <motion.div variants={reveal} className="flex flex-col gap-3 border-t border-line pt-4">
         {!saved ? (

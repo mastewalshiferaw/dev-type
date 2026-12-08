@@ -27,6 +27,8 @@ export interface EngineState {
   autoIndent: boolean;
   correctKeys: number;
   incorrectKeys: number;
+  /** Expected character -> number of times mistyped during this run */
+  charErrors: Record<string, number>;
   startedAt: number | null;
   endedAt: number | null;
   samples: Sample[];
@@ -53,6 +55,7 @@ export function createEngineState(text = '', autoIndent = true): EngineState {
     autoIndent,
     correctKeys: 0,
     incorrectKeys: 0,
+    charErrors: {},
     startedAt: null,
     endedAt: null,
     samples: [],
@@ -66,10 +69,16 @@ function start(state: EngineState, now: number): EngineState {
   return state.status === 'idle' ? { ...state, status: 'running', startedAt: now } : state;
 }
 
+function withCharError(charErrors: Record<string, number>, expected: string | undefined): Record<string, number> {
+  if (!expected) return charErrors;
+  return { ...charErrors, [expected]: (charErrors[expected] ?? 0) + 1 };
+}
+
 function miss(state: EngineState): EngineState {
   return {
     ...state,
     incorrectKeys: state.incorrectKeys + 1,
+    charErrors: withCharError(state.charErrors, state.text[state.input.length]),
     bucket: { ...state.bucket, errors: state.bucket.errors + 1 },
   };
 }
@@ -79,9 +88,15 @@ function advance(state: EngineState, typed: string, now: number, auto = ''): Eng
   const offset = state.input.length;
   let correct = 0;
   let incorrect = 0;
+  let charErrors = state.charErrors;
   for (let i = 0; i < typed.length; i++) {
-    if (typed[i] === state.text[offset + i]) correct++;
-    else incorrect++;
+    const expected = state.text[offset + i];
+    if (typed[i] === expected) {
+      correct++;
+    } else {
+      incorrect++;
+      charErrors = withCharError(charErrors, expected);
+    }
   }
   const next: EngineState = {
     ...state,
@@ -89,6 +104,7 @@ function advance(state: EngineState, typed: string, now: number, auto = ''): Eng
     autoMask: state.autoMask + '0'.repeat(typed.length) + '1'.repeat(auto.length),
     correctKeys: state.correctKeys + correct,
     incorrectKeys: state.incorrectKeys + incorrect,
+    charErrors,
     bucket: {
       chars: state.bucket.chars + typed.length,
       errors: state.bucket.errors + incorrect,

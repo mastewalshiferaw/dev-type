@@ -16,9 +16,10 @@ import { useTypingRun, type RunInfo } from '@/hooks/useTypingRun';
 import { computeStats, type EngineState } from '@/lib/engine';
 import { bestKey, bestsStore, recordRun, type RunRecord } from '@/lib/history';
 import { addPracticeLog } from '@/lib/logs';
-import { isRankedMode, modeKey, useSettings } from '@/lib/settings';
+import { isRankedMode, modeKey, updateSettings, useSettings } from '@/lib/settings';
 import { TRANSITION } from '@/lib/motion';
 import { toggleTheme } from '@/lib/theme';
+import { buildWeakKeysDrill, recordWeakKeys } from '@/lib/weak-keys';
 
 /** Runs shorter than this, or with almost nothing typed, are shown but not saved */
 const MIN_SAVED_MS = 2000;
@@ -56,6 +57,7 @@ export default function DevTypeApp() {
           modeKey: record.modeKey,
           createdAt: record.createdAt,
         });
+        recordWeakKeys(state.charErrors);
       }
       const outcome = saved
         ? recordRun(record)
@@ -69,6 +71,7 @@ export default function DevTypeApp() {
         samples: state.samples,
         correctChars,
         incorrectChars,
+        charErrors: state.charErrors,
         saved,
         ranked: isRankedMode(settings.mode),
         runId: run.id,
@@ -100,6 +103,15 @@ export default function DevTypeApp() {
     retry();
     focusInput();
   }, [retry, focusInput]);
+
+  const drillWeakKeys = useCallback(
+    (chars: string[]) => {
+      setResult(null);
+      updateSettings({ mode: 'custom', customText: buildWeakKeysDrill(chars) });
+      focusInput();
+    },
+    [focusInput]
+  );
 
   const openSettings = useCallback((section?: SettingsSection) => {
     setSettingsSection(section);
@@ -157,7 +169,12 @@ export default function DevTypeApp() {
                     exit={{ opacity: 0, y: -8 }}
                     transition={TRANSITION.base}
                   >
-                    <ResultsPanel result={visibleResult} onNext={goNext} onRetry={goRetry} />
+                    <ResultsPanel
+                      result={visibleResult}
+                      onNext={goNext}
+                      onRetry={goRetry}
+                      onDrillWeakKeys={drillWeakKeys}
+                    />
                   </motion.div>
                 ) : (
                   <motion.div
